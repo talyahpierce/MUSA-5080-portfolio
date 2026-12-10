@@ -33,29 +33,29 @@ editor:
 
 ----------------------------------------------------------------------
 
-SECTIONS
+##SECTIONS
 
-0: Setup
+#0: Setup
 
-1: Pull data
+#1: Pull data
 
-2: Build unit of observation; feature engineering
+#2: Feature Engineering
 
-3: EDA
+#3: EDA
 
-4: Model log
+#4: Model log
 
-5: Error checking
+#5: Error checking
 
-6: Deploy model on 2026 to generate policy recommendation
+#6: Deploy model on 2026 to generate policy recommendation
 
-7: Conclusion
+#7: Conclusion
 
 ----------------------------------------------------------------------
 
 # Part 0: Setup
 
-```{r}
+```{r LIBRARY PACKAGES, include=FALSE}
 #| label: p0-setup
 library(tidyverse)
 library(tidycensus)
@@ -70,8 +70,9 @@ crs_phl <- 2272     # Pennsylvania South State Plane, US feet
 Sys.getenv("CENSUS_API_KEY") != ""   # should print TRUE
 ```
 
-```{r}
+```{r HELPER FUNCTIONS}
 #| label: p0-helpers
+#| code-fold: TRUE
 
 # Carto -> sf
 # pulled from assignment 4
@@ -119,8 +120,9 @@ private_pattern <- paste0("\\bllc\\b|l l c|\\blp\\b|\\binc\\b|\\bcorp|",
 
 ## 1A. Get boundaries and build fishnet
 
-```{r}
+```{r FISHNET GRID}
 #| label: p1a-fishnet
+#| code-fold: TRUE
 
 # pull philly bounds
 philly <- places("PA", cb = TRUE, progress_bar = FALSE) %>%
@@ -138,8 +140,10 @@ nrow(fishnet) # 4225 cells of size 1k ft x 1k ft
 
 ## 1B. Pull new construction permits 2015–2025
 
-```{r}
+```{r GET PERMITS DATA}
+
 #| label: p1b-permits
+#| code-fold: true
 
 # get shape, type, typeofwork, date
 # 2015 - 2025
@@ -180,8 +184,9 @@ table(permit_pts$year, permit_pts$old_system)
 
 ## 1C. Pull deeds 2015–2025, tag home flips and private buyers
 
-```{r}
+```{r GET DEED DATA}
 #| label: p1c-deeds
+#| code-fold: TRUE
 
 # empty list to save pulled data
 deeds_raw <- NULL
@@ -233,7 +238,7 @@ home_sales <- deeds_raw %>%
 
 ## 1D. Pull ACS 2015–2019 and neighborhoods
 
-```{r}
+```{r ACS DATA}
 #| label: p1d-acs
 #| output: false # silence
 
@@ -267,8 +272,9 @@ hoods <- st_read("https://raw.githubusercontent.com/opendataphilly/odp-data-stor
 
 ## 1E. Pull zoning permits
 
-```{r}
+```{r GET ZONING PERMITS}
 #| label: p1e-pull-zoning-permits
+#| code-fold: TRUE
 # Zoning approvals
 # totry to give model earlier signal of new construction potential since these
 # likely come before new construction
@@ -319,8 +325,9 @@ table(zoning_pts$year)
 
 ## 2A. Calculate counts by cell and year; build model panel; build lag variables
 
-```{r}
+```{r BUILD CELL YR PANEL}
 #| label: p2-unit-of-obs
+#| code-fold: TRUE
 # pulled from wk12
 # give each point a cell id
 permits_with_cell <- permit_pts %>%
@@ -397,8 +404,9 @@ panel <- panel %>%
 
 ## 2B. Spatial features for each year
 
-```{r}
+```{r SPATIAL FEATURE ENG}
 #| label: p2-spatial-features
+#| code-fold: TRUE
 
 #Nearby development: average recent permits in each cell's 8 nearest cells (spatial lag).
 # Also tested KNN here originally but it hurt models - removed to clean up code for submit
@@ -427,8 +435,9 @@ for (y in 2018:2026) {
 
 ## 2C. ACS, neighborhood, and modeling table
 
-```{r}
+```{r ADD ACS PANEL}
 #| label: p2-model-table
+#| code-fold: TRUE
 
 # pulled from A3, A5
 cell_acs <- centroids %>%
@@ -509,7 +518,7 @@ c(train = nrow(train),
 # Part 3: EDA
 
 
-```{r}
+```{r DATA VIZ, echo=FALSE}
 #| label: p3-eda
 
 # each row = one cell in one year
@@ -563,6 +572,7 @@ ggplot( aes(x = permits)) +
   ) +
   theme_minimal()
 histogram_permits
+
 ## training data permits map ##
 
 # ## COUNT VERSION ##
@@ -774,8 +784,9 @@ acs_plots_houseflips
 
 # Part 4: Model log
 
-```{r}
+```{r MODEL LOG}
 #| label: p4-model-log
+#| code-fold: TRUE
 
 # test cells w/ no new construction in the 3 prior years (hardest to predict)
 no_prior <- test %>% filter(permits_last3yr == 0)
@@ -889,7 +900,7 @@ tibble(term = names(coef(fit_final)),
 
 ## Residual maps: baseline vs. final model
 
-```{r}
+```{r RESIDUAL MAPS, echo=FALSE}
 #| label: p5a-residual-maps
 
 # Residual map: baseline vs. final
@@ -960,8 +971,9 @@ p_base + p_final +
 
 ## 5B. Moran's I error clustering
 
-```{r}
+```{r MORAN TEST SIM}
 #| label: p5b-morans-i
+#| code-fold: TRUE
 
 moran.mc(cell_errors$err_base,  lw, nsim = 499)
 moran.mc(cell_errors$err_final, lw, nsim = 499)
@@ -969,8 +981,9 @@ moran.mc(cell_errors$err_final, lw, nsim = 499)
 ```
 
 ## 5C. Errors by race
-```{r}
+```{r ERRORS BY RACE}
 #| label: p5c-errors-by-race
+#| code-fold: true
 # Where do we get most errors wrong / who is affected
 # tract race shares
 test_errors %>%
@@ -997,8 +1010,10 @@ test_errors %>%
 
 # Part 6: 2026 forecast, displacement risk, advice for city
 
-```{r}
+```{r DISPLACEMENT RISK}
 #| label: p6-forecast-and-recs
+#| output: FALSE
+#| code-fold: true
 
 ## refit final model on all known years (2018-2025) ##
 fit_2026 <- glm(f_final, family = poisson, 
@@ -1137,7 +1152,8 @@ priority_cells_with_properties %>%
 
 ```
 
-```{r}
+```{r, echo = FALSE}
+#| code-fold: true
 # compare risk score with vs without density
 density_check <- forecast_final %>%
   mutate(risk_with    = (renter_share_x + median_income_x + pop_dens_x + hcb_HH_rate_x) / 4,
@@ -1166,7 +1182,7 @@ density_check %>%
   arrange(desc(abs(change)))
 ```
 
-```{r}
+```{r, echo=FALSE}
 #priority cells
 # each cell: pressure only / risk only / both /neither
 overlay_map <- fishnet %>%
@@ -1230,7 +1246,7 @@ TODO
 Reflection
 
 ## Who did what?
-- **Katie**: set up the script and built the data and modeling pipelines.
+- **Katie**: set up the script, built the data and modeling pipelines, and tested model errors.
 - **Talyah**: conducted the EDA, built the displacement risk score, and identified the areas of the city that need the most attention.
 - **Maya and Yuqi**: wrote the presentation, executive summary, and policy memo.
 
