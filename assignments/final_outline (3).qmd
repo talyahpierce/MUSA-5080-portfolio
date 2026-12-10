@@ -767,7 +767,7 @@ acs_plots_houseflips <- model_panel %>%
     variable == "pop_dens" ~ "Population Density", 
     variable == "med_inc" ~ "Median Income ($)"
   )) %>%
-  ggplot(aes(x=value, y = company_buys)) +
+  ggplot(aes(x=value, y = flips)) +
   geom_point(alpha = 0.5) +
   labs(title = "Predictors of Development Demand and Number of House Flips",
        subtitle = "ACS variables for development demand by the number of house flips per cell per year",
@@ -1152,7 +1152,7 @@ priority_cells_with_properties %>%
 
 ```
 
-```{r, echo = FALSE}
+```{r}
 #| code-fold: true
 # compare risk score with vs without density
 density_check <- forecast_final %>%
@@ -1182,7 +1182,7 @@ density_check %>%
   arrange(desc(abs(change)))
 ```
 
-```{r, echo=FALSE}
+```{r}
 #priority cells
 # each cell: pressure only / risk only / both /neither
 overlay_map <- fishnet %>%
