@@ -19,17 +19,48 @@ editor:
 
 # Executive summary
 
-**What changes if the city adopts this model:** Every year, the city could get a map of the places where new construction is about to arrive and where current residents are most vulnerable to rising housing costs. Instead of directly responding to the places that rents and taxes have already gone up, agencies like the Division of Housing and Community Development could act a year ahead, by prioritizing city-owned vacant lots for affordable housing and directing housing investment to areas before pressure rises.
+**What changes if the city adopts this model:** Every year, the city
+could get a map of the places where new construction is about to
+arrive and where current residents are most vulnerable to rising
+housing costs. Instead of directly responding to the places that rents
+and taxes have already gone up, agencies like the Division of Housing
+and Community Development could act a year ahead, by prioritizing
+city-owned vacant lots for affordable housing and directing housing
+investment to areas before pressure rises.
 
-**What we predict:** The number of new constructions permits in each 1,000 ×1,000 ft grid cell for the coming year (2026). Then overlay a displacement vulnerability score based on rental share, median income, population density, and the share of renters paying more than half their income on rent. Cells that are both in the top 10% of predicted development and high vulnerability are marked as priority areas.
+**What we predict:** The number of new constructions permits in each
+1,000 ×1,000 ft grid cell for the coming year (2026). Then overlay a
+displacement vulnerability score based on rental share, median income,
+population density, and the share of renters paying more than half
+their income on rent. Cells that are both in the top 10% of predicted
+development and high vulnerability are marked as priority areas.
 
-**How it works:** A Poisson regression trained on 2018–2022 and tested on 2023–2025. The strongest early signal is zoning approvals for new development, which typically come before building permits. The model also uses recent permits in the cell and its neighbors, and recent home sales, company purchases, and quick resales.
+**How it works:** A Poisson regression trained on 2018–2022 and tested
+on 2023–2025. The strongest early signal is zoning approvals for new
+development, which typically come before building permits. The model
+also uses recent permits in the cell and its neighbors, and recent
+home sales, company purchases, and quick resales.
 
-**How well it works:** The 10% of cells the model ranked highest captured 77% of all new construction permits in the test years. More importantly, in cells with no new construction in the previous three years, which are the hardest places to see coming, the top 10% captured 69% of new permits, compared with about 10% for a random guess. Simple rules like "use last year's count" can't predict these places at all.
+**How well it works:** The 10% of cells the model ranked highest
+captured 77% of all new construction permits in the test years. More
+importantly, in cells with no new construction in the previous three
+years, which are the hardest places to see coming, the top 10%
+captured 69% of new permits, compared with about 10% for a random
+guess. Simple rules like "use last year's count" can't predict these
+places at all.
 
-**Where to act first:** The 2026 forecast flags priority cells where high predicted development overlaps with high vulnerability. For each, we identify the nearest vacant property the city could hold for affordable housing.
+**Where to act first:** The 2026 forecast flags priority cells where
+high predicted development overlaps with high vulnerability. For each,
+we identify the nearest vacant property the city could hold for
+affordable housing.
 
-**Limitations and safeguards:** The model predicts development pressure, not displacement itself. Permits don't tell us who moves out. Results are also shaped by the 2021 permit surge ahead of the tax abatement change. Because a public map of "where development is coming" could attract speculators, we recommend the city use this tool internally to guide protections, rather than publish it as an investment guide.
+**Limitations and safeguards:** The model predicts development
+pressure, not displacement itself. Permits don't tell us who moves
+out. Results are also shaped by the 2021 permit surge ahead of the tax
+abatement change. Because a public map of "where development is
+coming" could attract speculators, we recommend the city use this tool
+internally to guide protections, rather than publish it as an
+investment guide.
 
 ----------------------------------------------------------------------
 
@@ -512,11 +543,9 @@ c(train = nrow(train),
   forecast = nrow(forecast))
 ```
 
-
 ----------------------------------------------------------------------
 
 # Part 3: EDA
-
 
 ```{r DATA VIZ, echo=FALSE}
 #| label: p3-eda
@@ -893,7 +922,6 @@ tibble(term = names(coef(fit_final)),
 # sales almost no effect at all. same-cell permit lags also minor effects
 ```
 
-
 ----------------------------------------------------------------------
 
 # Part 5: Model errors
@@ -981,6 +1009,7 @@ moran.mc(cell_errors$err_final, lw, nsim = 499)
 ```
 
 ## 5C. Errors by race
+
 ```{r ERRORS BY RACE}
 #| label: p5c-errors-by-race
 #| code-fold: true
@@ -1239,16 +1268,61 @@ forecast_final %>%
 ----------------------------------------------------------------------
 
 # Part 7: Conclusion
-TODO
+
+Our modeling consistently identified the small share of the city where
+most new construction lands. Our final Poisson regression’s top 10% of
+ranked cells captured about 75% of new permits, compared with 10% by
+chance and 58% using past permit history alone. Zoning approvals were
+the strongest predictor, and served as an early indication of incoming
+development in places with no recent construction or other signals.
+
+When we combine our predicted development pressure with estimates of
+residents’ displacement vulnerability, we see that the most at-risk
+places are on the edges of the city’s busiest development areas. We
+predict construction is growing here, and expanding into neighborhoods
+with more renters, lower income, and higher rent burdens. Our tool
+gives the city warnings in advance, so that they can act before
+residents are displaced instead of afterwards.
+
+Our model is a strong starting point for the city, but it has some
+limits. It ranks cells well, but under-counts total construction and
+misses large individual projects. Its errors also differ across
+neighborhoods, potentially under-prioritizing majority-white areas.
+Our results can help to show the city where to look more closely, and
+should be used alongside other data and local assessments.
+
+Future work could:
+
+-   Address the under-counting issue via more feature engineering or
+    working on different time windows/units.
+-   Investigate why development in majority-white areas is challenging
+    for the model and address/correct this directly.
+-   Evaluate whether displacement actually does occur over time in
+    high-pressure areas.
+-   Confirm/identify more specific areas for city resource allocation
+    by bringing in additional data
+-   Continue working on the Land Bank and vacant property
+    analysis/mapping
+-   Measure rising costs at the cell level for residents who might be
+    facing increased rents or property tax burdens as their
+    neighborhoods see more development
 
 ----------------------------------------------------------------------
 
 Reflection
 
 ## Who did what?
-- **Katie**: set up the script, built the data and modeling pipelines, and tested model errors.
-- **Talyah**: conducted the EDA, built the displacement risk score, and identified the areas of the city that need the most attention.
-- **Maya and Yuqi**: wrote the presentation, executive summary, and policy memo.
+
+-   **Katie**: set up the script, built the data and modeling
+    pipelines, conclusion, and tested model errors.
+-   **Talyah**: conducted the EDA, built the displacement risk score,
+    and identified the areas of the city that need the most attention.
+-   **Maya and Yuqi**: wrote the presentation, executive summary, and
+    policy memo.
 
 ## AI team statement
-Katie used Claude (Anthropic) to help write the SQL queries and permit-tagging logic for the city's permit data (cited in the code), and to debug errors.
+
+Katie used Claude (Anthropic) to help write the SQL queries and
+permit-tagging logic for the city's permit data (cited in the code),
+and to debug errors. Talyah used ChatGPT to improve the map
+appearance.

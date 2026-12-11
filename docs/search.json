@@ -802,13 +802,13 @@
     "href": "assignments/final_outline (3).html#who-did-what",
     "title": "Development and displacement in Philadelphia",
     "section": "Who did what?",
-    "text": "Who did what?\n\nKatie: set up the script, built the data and modeling pipelines, and tested model errors.\nTalyah: conducted the EDA, built the displacement risk score, and identified the areas of the city that need the most attention.\nMaya and Yuqi: wrote the presentation, executive summary, and policy memo."
+    "text": "Who did what?\n\nKatie: set up the script, built the data and modeling pipelines, conclusion, and tested model errors.\nTalyah: conducted the EDA, built the displacement risk score, and identified the areas of the city that need the most attention.\nMaya and Yuqi: wrote the presentation, executive summary, and policy memo."
   },
   {
     "objectID": "assignments/final_outline (3).html#ai-team-statement",
     "href": "assignments/final_outline (3).html#ai-team-statement",
     "title": "Development and displacement in Philadelphia",
     "section": "AI team statement",
-    "text": "AI team statement\nKatie used Claude (Anthropic) to help write the SQL queries and permit-tagging logic for the city’s permit data (cited in the code), and to debug errors."
+    "text": "AI team statement\nKatie used Claude (Anthropic) to help write the SQL queries and permit-tagging logic for the city’s permit data (cited in the code), and to debug errors. Talyah used ChatGPT to improve the map appearance."
   }
 ]
